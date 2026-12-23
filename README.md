@@ -1,22 +1,22 @@
 # GroessereRucksaecke (bigger backpacks)
 
-Enlarges the compartments of all backpacks by a factor (default 1.5) and – since 1.2.0 – keeps the compartments of multi-compartment backpacks from overlapping (client part).
+Enlarges the compartments of all backpacks by a factor (default 1.5) and keeps the compartments of multi-compartment backpacks from overlapping (client part).
 
 ## How this mod was made (AI disclosure)
 
 This mod was **programmed by Claude**, an AI assistant made by Anthropic.
 **Kaan was the tester**: Kaan has no programming background, played with the mod
-on SPT 4.1.6, reported what went wrong, and Claude fixed it. No human programmer
+on SPT 5.0.0, reported what went wrong, and Claude fixed it. No human programmer
 has reviewed the code. It is open source so anyone can check it — if you find a
 bug, please open an [issue](https://github.com/Kaanori/spt-groessererucksaecke/issues).
 
 ## Requirements
 
-- SPT 4.1.6 (EFT 0.16.9). This mod has a client part and a server part; the ZIP contains both.
+- SPT 5.0.0 (EFT 1.3.5.1). This version does not run on SPT 4.1 - see the older releases for that. This mod has a client part and a server part; the ZIP contains both.
 
 ## Installation
 
-1. Download `GroessereRucksaecke-1.2.0.zip` from the [Releases](https://github.com/Kaanori/spt-groessererucksaecke/releases) page.
+1. Download `GroessereRucksaecke-2.0.0.zip` from the [Releases](https://github.com/Kaanori/spt-groessererucksaecke/releases) page.
 2. Extract it **into your SPT game folder** (the folder that contains `EscapeFromTarkov.exe`).
    The ZIP already has the right layout; the mod ends up in `BepInEx/plugins/` (client part) and `SPT_Runtime/user/mods/GroessereRucksaecke/` (server part).
    On Windows, make sure "Extract All" does not add an extra subfolder.
@@ -50,7 +50,7 @@ The client part (`BepInEx/plugins/GroessereRucksaecke/`) fixes this: on first di
 
 ## Building from source
 
-Needs the .NET 10 SDK and an SPT 4.1.6 installation to build against.
+Needs the .NET 10 SDK and an SPT 5.0.0 installation (the server DLLs are referenced from there; the client references come from NuGet).
 
 ```bash
 ./build.sh             # Linux: build only

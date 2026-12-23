@@ -1,23 +1,23 @@
 // ---------------------------------------------------------------
-//  Groessere Rucksaecke
+//  Larger backpacks
 //
-//  Vergroessert beim Serverstart die Fachaufteilung aller Rucksaecke
-//  um einen einstellbaren Faktor (Standard: 1,5 = +50 %).
+//  At server start enlarges the grid layout of all backpacks
+//  by an adjustable factor (default: 1.5 = +50 %).
 //
-//  Warum ein eigener Mod:
-//  SVM kann Taschen, Sicherheitsbehaelter und die Behaelterkisten -
-//  Rucksaecke aber NICHT. Im ganzen SVM steht zu Rucksaecken nur
-//  BackpackStacking und RemoveBackpacksRestrictions, nichts zur
-//  Groesse. Und die Datenbank direkt anfassen geht seit SPT 4.1
-//  nicht mehr: sie ist pruefsummengesichert, eine geaenderte
-//  items.json bricht den Serverstart ab. Mods duerfen dieselbe
-//  Tabelle zur Laufzeit aendern - dafuer sind sie da.
+//  Why a separate mod:
+//  SVM can do pockets, secure containers and the container cases -
+//  but NOT backpacks. In the whole of SVM there is only
+//  BackpackStacking and RemoveBackpacksRestrictions on backpacks, nothing on
+//  size. And touching the database directly is no longer
+//  possible since SPT 4.1: it is checksum-protected, a modified
+//  items.json aborts the server start. Mods may change the same
+//  table at runtime - that's what they are for.
 //
-//  Kein Streit mit SVM: SVM fasst Rucksaecke nirgends an, die
-//  Ladereihenfolge ist deshalb egal.
+//  No conflict with SVM: SVM doesn't touch backpacks anywhere, so the
+//  load order doesn't matter.
 //
-//  Der Faktor steht in rucksaecke.json neben dieser DLL, damit man
-//  ihn ohne Neubau aendern kann.
+//  The factor is in rucksaecke.json next to this DLL, so that it
+//  can be changed without rebuilding.
 // ---------------------------------------------------------------
 using System.Text.Json;
 using SPTarkov.DI.Annotations;
@@ -27,7 +27,7 @@ using SPTarkov.Server.Core.Models.Spt.Mod;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Common.Models.Logging;
 
-// „Path“ gibt es auch in den EFT-Modellen (Wegpunkte) - Alias setzen.
+// “Path” also exists in the EFT models (waypoints) - set an alias.
 using Pfad = System.IO.Path;
 
 namespace GroessereRucksaecke;
@@ -38,8 +38,8 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "Groessere Rucksaecke";
     public string Author { get; init; } = "Kaan";
     public List<string>? Contributors { get; init; } = new();
-    public SemanticVersioning.Version Version { get; init; } = new(1, 2, 0);
-    public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1");
+    public SemanticVersioning.Version Version { get; init; } = new(2, 0, 0);
+    public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
     public bool HasPrepatcher { get; init; } = false;
     public List<string>? Incompatibilities { get; init; } = new();
     public Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; } = new();
@@ -52,7 +52,7 @@ public class RucksackVergroesserer(
     ISptLogger<RucksackVergroesserer> logger,
     TemplateTable vorlagen) : IOnLoad
 {
-    // Basisklasse "Backpack" - daran haengen alle Rucksackvorlagen.
+    // Base class "Backpack" - all backpack templates hang off it.
     private const string RucksackBasis = "5448e53e4bdc2d60728b4567";
 
     public Task OnLoadAsync(CancellationToken abbruch)
@@ -62,7 +62,7 @@ public class RucksackVergroesserer(
             var (faktor, ausnahmen, breiteBehalten) = EinstellungenLesen();
             if (faktor <= 1.0)
             {
-                logger.Info($"[Groessere Rucksaecke] Faktor {faktor} - nichts zu tun.");
+                logger.Info($"[Groessere Rucksaecke] Factor {faktor} - nothing to do.");
                 return Task.CompletedTask;
             }
 
@@ -81,8 +81,8 @@ public class RucksackVergroesserer(
                 foreach (var fach in gitter)
                 {
                     var eig = fach.Properties;
-                    // CellsH/CellsV sind int? - ohne Werte ist das Fach
-                    // nichts, was wir vergroessern koennten.
+                    // CellsH/CellsV are int? - without values the grid is
+                    // nothing we could enlarge.
                     if (eig?.CellsH is not int breit || eig.CellsV is not int hoch) continue;
                     if (breit <= 0 || hoch <= 0) continue;
 
@@ -97,8 +97,8 @@ public class RucksackVergroesserer(
 
                 if (vorher == 0) continue;
 
-                // Grids ist ein IEnumerable - die Liste zurueckschreiben,
-                // so wie es auch SVM bei den Behaeltern macht.
+                // Grids is an IEnumerable - write the list back,
+                // the same way SVM does for the containers.
                 vorlage.Properties!.Grids = gitter;
                 anzahl++;
                 felderAlt += vorher;
@@ -107,15 +107,15 @@ public class RucksackVergroesserer(
 
             if (anzahl == 0)
             {
-                logger.Warning("[Groessere Rucksaecke] Keine Rucksackvorlagen gefunden - "
-                               + "hat sich die Basisklasse geaendert?");
+                logger.Warning("[Groessere Rucksaecke] No backpack templates found - "
+                               + "has the base class changed?");
                 return Task.CompletedTask;
             }
 
             var zuwachs = (felderNeu / (double)felderAlt - 1) * 100;
-            logger.Success($"[Groessere Rucksaecke] {anzahl} Rucksaecke: "
-                           + $"{felderAlt} -> {felderNeu} Faecher ({zuwachs:+0.0;-0.0} %), "
-                           + $"Faktor {faktor}" + (breiteBehalten ? ", Breite wie im Original." : "."));
+            logger.Success($"[Groessere Rucksaecke] {anzahl} backpacks: "
+                           + $"{felderAlt} -> {felderNeu} slots ({zuwachs:+0.0;-0.0} %), "
+                           + $"factor {faktor}" + (breiteBehalten ? ", width as in the original." : "."));
         }
         catch (Exception ex)
         {
@@ -126,17 +126,17 @@ public class RucksackVergroesserer(
     }
 
     /// <summary>
-    /// Sucht die Fachgroesse, deren Feldzahl dem Faktor am naechsten kommt.
-    /// Erstes Kriterium ist die Feldzahl, zweites das Seitenverhaeltnis -
-    /// damit bleibt die Form des Fachs erkennbar und aus einem breiten
-    /// Rucksack wird kein schmaler Turm. Gesucht wird nur zwischen der
-    /// Ausgangsgroesse und dem Doppelten; groesser wird bei Faktor 1,5
-    /// ohnehin nie gebraucht.
+    /// Looks for the grid size whose cell count comes closest to the factor.
+    /// First criterion is the cell count, second the aspect ratio -
+    /// that keeps the shape of the grid recognizable and a wide
+    /// backpack doesn't turn into a narrow tower. Only sizes between the
+    /// original size and double are searched; at factor 1.5
+    /// bigger is never needed anyway.
     /// </summary>
     /// <summary>
-    /// "breiteBehalten": Das Fach waechst nur nach unten, die Breite bleibt wie im
-    /// Original. Breitere Faecher schieben im Inventar Inhalte rechts aus dem Bild.
-    /// Hoehe = Felder * Faktor / Breite, aufgerundet, mindestens eine Zeile mehr.
+    /// "breiteBehalten": the grid only grows downward, the width stays as in the
+    /// original. Wider grids push contents off the right of the screen in the inventory.
+    /// Height = cells * factor / width, rounded up, at least one row more.
     /// </summary>
     internal static (int Breit, int Hoch) NurHoeher(int breit, int hoch, double faktor)
     {
@@ -187,7 +187,7 @@ public class RucksackVergroesserer(
         var datei = Pfad.Combine(ordner ?? ".", "rucksaecke.json");
         if (!File.Exists(datei))
         {
-            logger.Info("[Groessere Rucksaecke] Keine rucksaecke.json - Faktor 1,5.");
+            logger.Info("[Groessere Rucksaecke] No rucksaecke.json - factor 1.5.");
             return standard;
         }
 
@@ -218,8 +218,8 @@ public class RucksackVergroesserer(
         }
         catch (Exception ex)
         {
-            logger.Error("[Groessere Rucksaecke] rucksaecke.json ließ sich nicht lesen ("
-                         + ex.Message + ") - Faktor 1,5.");
+            logger.Error("[Groessere Rucksaecke] could not read rucksaecke.json ("
+                         + ex.Message + ") - factor 1.5.");
             return standard;
         }
     }

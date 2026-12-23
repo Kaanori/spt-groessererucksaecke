@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0 — 2026-12-23
+
+- Ported to **SPT 5.0.0** (EFT 1.3.5.1, BepInEx 6). This version does **not** run on SPT 4.1; the 4.1 releases stay available on GitHub.
+
 ## 1.2.0 — 2026-11-18
 
 - New client part: multi-compartment backpacks (Mystery Ranch SATL, Dragon Egg MKII, …) no longer show overlapping compartments. These backpacks ship their window layout with fixed compartment positions, so an enlarged upper compartment used to grow into the ones below it. The client plugin now pushes every compartment right/down by exactly as much as the compartments before it have grown, and the frame grows along. It only acts when a compartment really is larger than in the original layout; vanilla-sized and single-compartment backpacks are left alone.
